@@ -1,40 +1,21 @@
-import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { Text, View } from 'react-native';
 
-import { Text, View } from '@/components/Themed';
+import { PrimaryButton } from '@/components/ui';
+import { makeStyles } from '@/theme/theme';
+import { fonts } from '@/theme/tokens';
 
 export default function NotFoundScreen() {
+  const styles = useStyles();
   return (
-    <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
-        </Link>
-      </View>
-    </>
+    <View style={styles.screen}>
+      <Text style={styles.title}>This page does not exist.</Text>
+      <PrimaryButton label="Go to the feed" onPress={() => router.replace('/')} style={{ marginTop: 24 }} />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.page, justifyContent: 'center', paddingHorizontal: 28 },
+  title: { fontFamily: fonts.read, fontSize: 24, color: colors.text },
+}));
