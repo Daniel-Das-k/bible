@@ -1,18 +1,29 @@
 # Scarlet Thread
 
-A React Native (Expo) Bible app for iOS: a vertical-scroll feed of verses, plus cartoon Bible stories. The design and scrolling are the same as Scroll Quran (Night palette, Literata + Inter Tight, floating capsule tab bar, full-screen snapping cards).
+A Bible app for iPhone, made for people who scroll. Verses fill the screen one at a time, chosen for how you feel today, with cartoon stories in between.
 
-**Tabs:** Feed (the day card with verse of the day and heart check-in, then verses, prayers, Names of God, the next Scarlet Thread episode, recall quizzes on what you kept, and a goal card when the day is done) · Stories (Scarlet Thread episodes, in order) · Bible (KJV/WEB reader) · You (streak, library of saved cards, highlights and prayers, collections, settings).
+![Five screens from the app joined by a red thread: a check-in asking how your heart is today, a calming message for an anxious day, the Creation story, a highlighted chapter of John, and a verse made into an image to share.](docs/cover.jpg)
 
-**In the reader:** tap a verse to save it. Press and hold to highlight it (4 colours), copy it, add a note, share it as an image, or pray about it. The headphones button reads the chapter aloud and continues into the next one. In WEB, verses that aren't in the earliest manuscripts (Acts 8:37 and others) show a short note.
+## What you can do
 
-**Also:** a prayer journal with answered prayers (Saved → Prayers), a daily verse reminder and an evening streak nudge (You → Reminders), and **Read together**: a private room by code where everyone follows the leader's verse, with reactions, chat, report/block, and voice in the real app build.
+- **Start with how you feel.** Tell it you're anxious, lonely or joyful, and it finds verses for that.
+- **Watch the story.** 40 cartoon episodes follow the Bible in order.
+- **Read any chapter.** Switch between the KJV and WEB translations, highlight in four colours, add notes, or have it read aloud.
+- **Share a verse.** Turn it into an image in a few taps.
+- **Keep a prayer journal.** Write prayers down and mark them when they're answered.
+- **Read together.** Open a private room with a code, and everyone follows the same verse. This needs accounts, which you set up with Supabase below.
+
+## Built with
+
+React Native, Expo and TypeScript, with Supabase for accounts and sync, and LiveKit for voice. It also works without a backend: likes and saves stay on the phone.
+
+## Under the hood
 
 **Sync:** when signed in, likes, saves, notes, highlights, prayers and progress sync through an outbox (`lib/store.ts`). Changes made offline are kept and sent when the app is back online.
 
-Screenshots: `docs/screenshots/` (`feed-overview.png` and `screens-overview.png` show everything at a glance).
-
 **Feed content** lives in `data/content.ts`. Each passage names a hand-picked *key verse* (set brighter than the rest), so it works in either translation. Passages of 3+ verses read one verse per page (tap right/left). Every 6th or so verse is a "complete the verse" card.
+
+More screens are in [docs/screenshots](docs/screenshots).
 
 ## Run it
 
