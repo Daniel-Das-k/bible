@@ -20,6 +20,12 @@
     "development-device": {
       "developmentClient": true,
       "distribution": "internal"
+    },
+    "simulator": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
