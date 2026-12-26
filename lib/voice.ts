@@ -1,6 +1,4 @@
-import { isRunningInExpoGo } from 'expo';
 import type { ComponentType } from 'react';
-import { Platform } from 'react-native';
 
 export type VoiceCallProps = {
   code: string;
@@ -11,13 +9,11 @@ export type VoiceCallProps = {
 };
 
 /**
- * Voice needs LiveKit's native WebRTC code, so it works in the real app (a development or
- * App Store build) but not in Expo Go or on the web. Everything else in a room still works there.
+ * Voice in Read Together is off in v1: the LiveKit packages and the microphone permission
+ * were removed so the store build asks for nothing it doesn't use. To bring it back, reinstall
+ * @livekit/react-native, @livekit/react-native-webrtc, @livekit/react-native-expo-plugin,
+ * @config-plugins/react-native-webrtc and livekit-client, restore components/voice-call.tsx
+ * from git history, add the plugins and NSMicrophoneUsageDescription to app.json, and load it here.
  */
-export const voiceSupported = Platform.OS !== 'web' && !isRunningInExpoGo();
-
-/** Loaded only when supported, so Expo Go never touches the native module. */
-export const VoiceCall: ComponentType<VoiceCallProps> | null = voiceSupported
-  ? // eslint-disable-next-line @typescript-eslint/no-require-imports
-    (require('@/components/voice-call').VoiceCall as ComponentType<VoiceCallProps>)
-  : null;
+export const voiceSupported = false;
+export const VoiceCall: ComponentType<VoiceCallProps> | null = null;

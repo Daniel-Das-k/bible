@@ -1,20 +1,12 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { makeStyles, useColors } from '@/theme/theme';
+import { cardStyle, type CardStyleId } from '@/data/styles';
+import { makeStyles, PaletteOverride, useColors } from '@/theme/theme';
 import { layout } from '@/theme/tokens';
 
+import { CardStyleLayer, Folio, paletteFor, SceneShade, useCardStyle } from './card-style';
 import { Icon } from './icon';
 
 const DOUBLE_TAP_MS = 260;
@@ -34,11 +26,36 @@ type Props = {
   overlay?: ReactNode;
 };
 
+/**
+ * A full-screen card in the reader's card style (or a preview's), so it sets its own colours: the style's world, or the
+ * app's light or dark theme if it has none. Cards with a `tint` (the heart screens) keep their own coloured light.
+ */
+export function CardFrame(props: Props) {
+  const look = useCardStyle();
+  const style = props.tint ? 'plain' : look;
+  const palette = paletteFor(style);
+  // Scripture (not quizzes or goals) is set like a poster in a world: centred in the scene's light.
+  const scripture = /^(preview:)?(verse|prayer|name|day|ref):/.test(props.seed ?? '');
+  return (
+    <PaletteOverride.Provider value={palette ?? 'base'}>
+      <Folio.Provider value={!!palette && scripture}>
+        <Frame {...props} look={style} />
+      </Folio.Provider>
+    </PaletteOverride.Provider>
+  );
+}
+
 /** A full-screen page with its content centred and always fitting. */
-export function CardFrame({ height, contentTop, contentBottom, onDoubleTap, onSingleTap, seed, tint, children, overlay }: Props) {
+function Frame({ height, contentTop, contentBottom, onDoubleTap, onSingleTap, seed, tint, children, overlay, look }: Props & { look: CardStyleId }) {
   const colors = useColors();
   const styles = useStyles();
   const { width } = useWindowDimensions();
+  // In a world, the scene is shaded softly behind the words, wherever they turn out to sit.
+  const scene = !!cardStyle(look).world;
+  const [box, setBox] = useState(0);
+  const [body, setBody] = useState(0);
+  const scale = box && body > box ? Math.max(0.6, box / body) : 1;
+  const wordsTop = contentTop + Math.max(0, (box - body * scale) / 2);
   const lastTap = useRef(0);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [burstAt, setBurstAt] = useState({ x: 0, y: 0 });
@@ -80,73 +97,21 @@ export function CardFrame({ height, contentTop, contentBottom, onDoubleTap, onSi
     <View style={[styles.card, { height }]}>
       <Pressable onPress={onPress} style={StyleSheet.absoluteFill} accessible={false}>
         <View style={[StyleSheet.absoluteFill, styles.card]}>
-          <GlowLayer seed={seed ?? ''} tint={tint} />
+          <CardStyleLayer style={look} seed={seed} tint={tint} />
+          {scene && box > 0 && body > 0 && <SceneShade top={wordsTop} height={Math.min(box, body * scale)} head={contentTop} foot={contentBottom} />}
           <View style={[styles.content, { paddingTop: contentTop, paddingBottom: contentBottom }]}>
-            <FitBox>{children}</FitBox>
+            <View style={styles.fitOuter} onLayout={(e: LayoutChangeEvent) => setBox(e.nativeEvent.layout.height)}>
+              {/* Scaled down (never up) when a passage is too long to fit. */}
+              <View style={{ transform: [{ scale }] }}>
+                <View onLayout={(e: LayoutChangeEvent) => setBody(e.nativeEvent.layout.height)}>{children}</View>
+              </View>
+            </View>
           </View>
         </View>
       </Pressable>
       {overlay}
       <Animated.View pointerEvents="none" style={[styles.burst, { left: burstAt.x - 48, top: burstAt.y - 48 }, burstStyle]}>
         <Icon name="heart" size={96} color={colors.gold} filled strokeWidth={0} />
-      </Animated.View>
-    </View>
-  );
-}
-
-/** Centres its children and scales them down (never up) when a passage is too long to fit. */
-function FitBox({ children }: { children: ReactNode }) {
-  const styles = useStyles();
-  const [box, setBox] = useState(0);
-  const [natural, setNatural] = useState(0);
-  const scale = box && natural > box ? Math.max(0.6, box / natural) : 1;
-  return (
-    <View style={styles.fitOuter} onLayout={(e: LayoutChangeEvent) => setBox(e.nativeEvent.layout.height)}>
-      <View style={{ transform: [{ scale }] }} onLayout={(e: LayoutChangeEvent) => setNatural(e.nativeEvent.layout.height)}>
-        {children}
-      </View>
-    </View>
-  );
-}
-
-/** Turns a card key into a steady number, so the same card always gets the same glow. */
-function pick(seed: string, n: number) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-  return Math.abs(h) % n;
-}
-
-// Candlelight, emerald, brass: warm light in the corner of the page, kept within the page's own
-// green and gold so the verse stays the brightest thing on it. (Olive and cedar were tried and
-// read as a khaki stain on the night page, so they are gone.)
-const GLOWS = ['201,166,94', '60,120,95', '185,150,85'];
-
-/** A soft coloured light drifting very slowly behind the card, darkest where the verse sits. */
-function GlowLayer({ seed, tint }: { seed: string; tint?: string }) {
-  const colors = useColors();
-  const drift = useSharedValue(0);
-  useEffect(() => {
-    drift.set(withRepeat(withTiming(1, { duration: 18000, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [drift]);
-  const moving = useAnimatedStyle(() => ({ transform: [{ scale: 1.1 + 0.15 * drift.get() }, { translateY: -20 * drift.get() }] }));
-  const glow = tint ?? GLOWS[pick(seed, GLOWS.length)];
-  const strength = (colors.scheme === 'dark' ? 0.22 : 0.16) * (tint ? 1.5 : 1);
-
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: colors.page }]}>
-      <Animated.View style={[StyleSheet.absoluteFill, moving]}>
-        <LinearGradient
-          colors={[`rgba(${glow},${strength})`, `rgba(${glow},0)`]}
-          start={{ x: pick(seed + 'x', 2) ? 1 : 0, y: 0 }}
-          end={{ x: 0.5, y: 0.55 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <LinearGradient
-          colors={[`rgba(${glow},0)`, `rgba(${glow},${strength * 0.45})`]}
-          start={{ x: 0.5, y: 0.6 }}
-          end={{ x: pick(seed + 'y', 2) ? 0 : 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
       </Animated.View>
     </View>
   );

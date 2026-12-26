@@ -94,8 +94,8 @@ function TopicSheet({ open, topic, onClose, onPick }: SheetProps) {
 const useStyles = makeStyles((colors) => ({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0 },
   row: { height: HEADER_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.gutter },
-  // The wordmark in the same serif and gold as the eyebrow on You, so the tabs share one voice.
-  word: { fontFamily: fonts.read, fontSize: 18, color: colors.gold },
+  // The wordmark kept quiet, as in Scroll Quran, so the verse is the first thing read.
+  word: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.quiet },
   right: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   count: { fontFamily: fonts.ui, fontSize: 13, color: colors.faint, fontVariant: ['tabular-nums'] },
   picker: { flexDirection: 'row', alignItems: 'center', gap: 4 },

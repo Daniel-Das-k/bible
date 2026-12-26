@@ -7,6 +7,7 @@ import type { TextSize } from '@/lib/store';
 import { makeStyles } from '@/theme/theme';
 import { eyebrow, fonts } from '@/theme/tokens';
 
+import { useFolio } from '../card-style';
 import { Note, Scripture } from '../reading';
 
 type Common = { passage: Passage; translation: Translation; size: TextSize };
@@ -45,12 +46,13 @@ export function PagedVerseCard({ passage, translation, size, pages, page, hint }
  */
 function Framed({ passage, translation, children }: Pick<Common, 'passage' | 'translation'> & { children: ReactNode }) {
   const styles = useStyles();
+  const centre = useFolio() ? styles.centre : null;
   const topic = passage.topics[0];
   return (
     <View>
-      {topic && <Text style={styles.eyebrow}>On {topicLabel(topic)}</Text>}
+      {topic && <Text style={[styles.eyebrow, centre]}>On {topicLabel(topic)}</Text>}
       {children}
-      <Text style={styles.ref}>
+      <Text style={[styles.ref, centre]}>
         {passageRef(passage)}
         {passage.speaker ? ` · ${passage.speaker}` : ''} · {TRANSLATIONS[translation]}
       </Text>
@@ -61,4 +63,5 @@ function Framed({ passage, translation, children }: Pick<Common, 'passage' | 'tr
 const useStyles = makeStyles((colors) => ({
   eyebrow: { ...eyebrow, color: colors.gold, marginBottom: 14 },
   ref: { fontFamily: fonts.ui, fontSize: 13, color: colors.quiet, marginTop: 14 },
+  centre: { textAlign: 'center' },
 }));

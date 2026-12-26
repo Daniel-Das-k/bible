@@ -1,17 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openChapter } from '@/components/feed-card';
 import { Icon } from '@/components/icon';
 import { Surface } from '@/components/ui';
+import { ART } from '@/data/art';
 import { BOOKS, OT_COUNT } from '@/lib/bible';
 import { useApp } from '@/lib/store';
 import { accountsOn } from '@/lib/supabase';
 import { useTabBarSpace } from '@/theme/layout';
 import { makeStyles, useColors } from '@/theme/theme';
-import { eyebrow, fonts, layout } from '@/theme/tokens';
+import { eyebrow, fonts, layout, palettes } from '@/theme/tokens';
 
 type Row = { n: number; name: string; chapters: number; testament: string };
 const ROWS: Row[] = BOOKS.map((b, i) => ({ n: i + 1, ...b, testament: i < OT_COUNT ? 'Old Testament' : 'New Testament' }));
@@ -51,19 +54,31 @@ export default function BibleScreen() {
           <View style={styles.header}>
             <Text style={styles.title}>Bible</Text>
 
-            <Pressable onPress={() => openChapter(resume.book, resume.chapter, resume.verse)}>
+            <Pressable onPress={() => openChapter(resume.book, resume.chapter, resume.verse)} accessibilityRole="button">
               {({ pressed }) => (
-                <Surface accent style={[styles.continue, pressed && { opacity: 0.8 }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.continueLabel}>{lastRead ? 'Continue reading' : 'Start reading'}</Text>
-                    <Text style={styles.continueName}>
-                      {BOOKS[resume.book - 1].name} {resume.chapter}
-                      {lastRead ? ` · verse ${resume.verse}` : ''}
-                    </Text>
-                    {!lastRead && <Text style={styles.continueNote}>The Gospel of John is a good first chapter.</Text>}
+                // A page from a medieval Psalter behind the place you left off, as Scroll Quran sets its prayer card.
+                <View style={[styles.artCard, pressed && { opacity: 0.9 }]}>
+                  <Image source={ART.supper.source} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
+                  <LinearGradient
+                    colors={['rgba(12,21,18,0.15)', 'rgba(12,21,18,0.55)', 'rgba(12,21,18,0.88)']}
+                    locations={[0, 0.45, 1]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.artBody}>
+                    <Text style={styles.artLabel}>{lastRead ? 'Continue reading' : 'Start reading'}</Text>
+                    <View style={styles.artRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.artName}>
+                          {BOOKS[resume.book - 1].name} {resume.chapter}
+                        </Text>
+                        <Text style={styles.artNote}>{lastRead ? `Verse ${resume.verse}` : 'The Gospel of John is a good first chapter.'}</Text>
+                      </View>
+                      <View style={styles.artGo}>
+                        <Icon name="chevron-right" size={18} color={palettes.dark.onGold} strokeWidth={2.4} />
+                      </View>
+                    </View>
                   </View>
-                  <Icon name="chevron-right" size={18} color={colors.gold} strokeWidth={2} />
-                </Surface>
+                </View>
               )}
             </Pressable>
 
@@ -152,6 +167,13 @@ export default function BibleScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  artCard: { height: 168, borderRadius: layout.radius.lg, overflow: 'hidden', backgroundColor: palettes.dark.raised, marginBottom: 12 },
+  artBody: { flex: 1, justifyContent: 'flex-end', padding: 18 },
+  artLabel: { ...eyebrow, color: palettes.dark.gold },
+  artRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 6 },
+  artName: { fontFamily: fonts.read, fontSize: 28, color: palettes.dark.text },
+  artNote: { fontFamily: fonts.ui, fontSize: 13.5, color: palettes.dark.read, marginTop: 2 },
+  artGo: { width: 36, height: 36, borderRadius: 18, backgroundColor: palettes.dark.gold, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: colors.page },
   content: { paddingHorizontal: layout.gutter, maxWidth: 600, width: '100%', alignSelf: 'center' },
   header: { marginBottom: 8, gap: layout.gap },

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
@@ -13,13 +14,12 @@ import { makeStyles, useColors } from '@/theme/theme';
 import { eyebrow, fonts, layout } from '@/theme/tokens';
 
 /** Fill these in before submitting; the stores require both links on a subscription screen. */
-const TERMS_URL = '';
-const PRIVACY_URL = '';
+const TERMS_URL = Platform.OS === 'android' ? 'https://play.google.com/about/play-terms/' : 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const PRIVACY_URL = 'https://daniel-das-k.github.io/bible/privacy.html';
 
 const PERKS = [
   { icon: 'film', text: `Every episode of Scarlet Thread, all ${EPISODES.length} and every new season` },
   { icon: 'play', text: 'Episodes play on, one after another, with nothing in the way' },
-  { icon: 'users', text: 'Read together with friends, live, when it launches' },
   { icon: 'heart', text: 'Keeps the feed, the reader and the daily verse free for everyone' },
 ] as const;
 
@@ -116,13 +116,15 @@ export default function PlusScreen() {
             <Text style={styles.fine}>
               Renews automatically until cancelled. Cancel any time in your App Store or Google Play settings. The free trial converts to the yearly plan unless cancelled before it ends.
             </Text>
-            {(TERMS_URL || PRIVACY_URL) && (
-              <Text style={styles.fine}>
-                {TERMS_URL ? 'Terms of use' : ''}
-                {TERMS_URL && PRIVACY_URL ? ' · ' : ''}
-                {PRIVACY_URL ? 'Privacy policy' : ''}
+            <Text style={styles.fine}>
+              <Text style={styles.link} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} accessibilityRole="link">
+                Terms of use
               </Text>
-            )}
+              {' · '}
+              <Text style={styles.link} onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} accessibilityRole="link">
+                Privacy policy
+              </Text>
+            </Text>
           </>
         )}
       </ScrollView>
@@ -151,4 +153,5 @@ const useStyles = makeStyles((colors) => ({
   restore: { alignSelf: 'center', paddingVertical: 14 },
   restoreText: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.read },
   fine: { fontFamily: fonts.ui, fontSize: 12, lineHeight: 17, color: colors.faint, textAlign: 'center', marginTop: 6 },
+  link: { color: colors.quiet, textDecorationLine: 'underline' },
 }));

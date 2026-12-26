@@ -14,9 +14,21 @@ import { PASSAGES, passageRef, passageText } from '@/data/content';
 import { haptic } from '@/lib/feedback';
 import { useApp } from '@/lib/store';
 import { HEADER_HEIGHT } from '@/theme/layout';
+import { PaletteOverride, useFeedColors } from '@/theme/theme';
 
-/** A saved card, full screen, the way it looked in the feed. */
+/**
+ * A saved card, full screen, the way it looked in the feed, so in the feed's colours: a card style's world is dark in
+ * both themes, and the close button sits on its scene.
+ */
 export default function SavedCardScreen() {
+  return (
+    <PaletteOverride.Provider value={useFeedColors()}>
+      <SavedCard />
+    </PaletteOverride.Provider>
+  );
+}
+
+function SavedCard() {
   const insets = useSafeAreaInsets();
   const { key } = useLocalSearchParams<{ key: string }>();
   const item = itemFromKey(key);

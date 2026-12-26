@@ -7,6 +7,8 @@ import type { TextSize } from '@/lib/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts } from '@/theme/tokens';
 
+import { useFolio } from './card-style';
+
 export const SIZE_SCALE: Record<TextSize, number> = { s: 0.88, m: 1, l: 1.14 };
 
 /** Scripture is the brightest, largest thing on a card; the longer the passage, the smaller it is set. */
@@ -32,6 +34,7 @@ type ScriptureProps = {
 /** Scripture on a card. The key verse is set brighter than the rest; nothing else is marked. */
 export function Scripture({ verses, keyVerse, size, blank, numbers = verses.length > 1, boost = 0 }: ScriptureProps) {
   const styles = useStyles();
+  const centre = useFolio() ? styles.centre : null;
   const [revealed, setRevealed] = useState(false);
   const chars = verses.reduce((s, v) => s + v.text.length, 0);
   const fs = (scriptureSize(chars) + boost) * SIZE_SCALE[size];
@@ -39,7 +42,7 @@ export function Scripture({ verses, keyVerse, size, blank, numbers = verses.leng
 
   return (
     <View>
-      <Text style={[styles.read, { fontSize: fs, lineHeight: fs * 1.5 }]}>
+      <Text style={[styles.read, centre, { fontSize: fs, lineHeight: fs * 1.5 }]}>
         {verses.map((v, i) => {
           const isKey = v.n === keyVerse;
           return (
@@ -62,7 +65,7 @@ export function Scripture({ verses, keyVerse, size, blank, numbers = verses.leng
           );
         })}
       </Text>
-      {hidden && <Text style={styles.blankHint}>Tap the gap to see the missing verse</Text>}
+      {hidden && <Text style={[styles.blankHint, centre]}>Tap the gap to see the missing verse</Text>}
     </View>
   );
 }
@@ -83,7 +86,8 @@ export function PageBars({ count, index, top }: { count: number; index: number; 
 /** Small grey line under the content: a hint, a context line. */
 export function Note({ children, style }: { children: ReactNode; style?: object }) {
   const styles = useStyles();
-  return <Text style={[styles.note, style]}>{children}</Text>;
+  const centre = useFolio() ? styles.centre : null;
+  return <Text style={[styles.note, centre, style]}>{children}</Text>;
 }
 
 const useStyles = makeStyles((colors) => ({
@@ -95,4 +99,6 @@ const useStyles = makeStyles((colors) => ({
   bars: { position: 'absolute', left: 28, right: 28, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 2, borderRadius: 1 },
   note: { fontFamily: fonts.ui, fontSize: 13, color: colors.faint, marginTop: 18 },
+  // In a world, scripture is centred in the scene's light, with a soft shadow of the scene's dark behind each line.
+  centre: { textAlign: 'center', textShadowColor: `rgba(${colors.pageRgb},0.9)`, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } },
 }));
