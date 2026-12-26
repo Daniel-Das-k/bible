@@ -72,7 +72,8 @@
             }
           ]
         }
-      ]
+      ],
+      "./plugins/without-apple-signin"
     ],
     "experiments": {
       "typedRoutes": true
