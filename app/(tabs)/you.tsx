@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { Bar, PrimaryButton, Ring, SectionHeader, Segmented, Surface } from '@/components/ui';
 import { NAMES } from '@/data/content';
 import { FREE_EPISODES_PER_SEASON } from '@/data/reels';
+import { cardStyle } from '@/data/styles';
 import { REELS } from '@/lib/reels';
 import { moodInfo, moodInk } from '@/data/moods';
 import { openFeeling } from '@/components/emotion-tiles';
@@ -361,7 +362,12 @@ export default function YouScreen() {
 
         <SectionHeader title="App" />
         <Surface style={styles.group}>
-          <Setting label="Appearance">
+          <Pressable onPress={() => router.push('/styles')} style={styles.switchRow} accessibilityRole="button">
+            <Text style={styles.rowLabel}>Card style</Text>
+            <Text style={styles.rowDetail}>{cardStyle(s.cardStyle).name}</Text>
+            <Icon name="chevron-right" size={16} color={colors.quiet} strokeWidth={2} />
+          </Pressable>
+          <Setting label="Appearance" divider>
             <Segmented value={s.appearance} options={APPEARANCE_OPTIONS} onChange={(appearance) => s.set({ appearance })} />
           </Setting>
           <View style={[styles.switchRow, styles.divider]}>
@@ -386,6 +392,9 @@ export default function YouScreen() {
         )}
 
         <Text style={styles.credit}>Scripture: King James Version and World English Bible, both public domain.</Text>
+        <Text style={styles.creditArt} onPress={() => Linking.openURL('https://www.metmuseum.org/hubs/open-access')} accessibilityRole="link">
+          Paintings: medieval Bibles, Psalters and Books of Hours from The Metropolitan Museum of Art, public domain.
+        </Text>
       </ScrollView>
     </View>
   );
@@ -483,4 +492,6 @@ const useStyles = makeStyles((colors) => ({
   timeOn: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
   timeText: { fontFamily: fonts.uiMedium, fontSize: 13.5, color: colors.read },
   credit: { fontFamily: fonts.ui, fontSize: 12, color: colors.faint, textAlign: 'center', marginTop: 28 },
+  creditArt: { fontFamily: fonts.ui, fontSize: 12, lineHeight: 17, color: colors.faint, textAlign: 'center', marginTop: 6, textDecorationLine: 'underline' },
+  rowDetail: { fontFamily: fonts.ui, fontSize: 14, color: colors.quiet, marginRight: 4 },
 }));

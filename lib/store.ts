@@ -5,7 +5,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Topic } from '@/data/content';
 import type { Mood } from '@/data/moods';
+import type { CardStyleId } from '@/data/styles';
 import type { Translation } from '@/lib/bible';
+import { useCelebration } from '@/lib/celebration';
 import { supabase } from '@/lib/supabase';
 import type { AppearancePref } from '@/theme/theme';
 
@@ -52,6 +54,8 @@ type Op = {
 type State = {
   // Settings
   appearance: AppearancePref;
+  /** The look of the feed's cards (data/styles.ts). */
+  cardStyle: CardStyleId;
   haptics: boolean;
   translation: Translation;
   textSize: TextSize;
@@ -160,7 +164,8 @@ export const useApp = create<State>()(
   persist(
     (set, get) => {
       const store: State = {
-        appearance: 'dark',
+        appearance: 'light',
+        cardStyle: 'glow',
         haptics: true,
         translation: 'kjv',
         textSize: 'm',
@@ -209,7 +214,10 @@ export const useApp = create<State>()(
             patch.activeDays = [...get().activeDays.filter((d) => d !== today), today].slice(-60);
           }
           set(patch);
-          if (patch.lastActiveDay) get().pushProgress();
+          if (patch.lastActiveDay) {
+            get().pushProgress();
+            useCelebration.setState({ streak: Math.max(1, currentStreak(get())) });
+          }
         },
 
         nudge: (topics, by) => {

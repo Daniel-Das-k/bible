@@ -8,11 +8,20 @@ import type { FeedItem } from '@/feed/engine';
 import { createSession, goalItem } from '@/feed/session';
 import { useReels, type Reel } from '@/lib/reels';
 import { useApp } from '@/lib/store';
-import { makeStyles } from '@/theme/theme';
+import { makeStyles, PaletteOverride, useFeedColors } from '@/theme/theme';
 
 const BATCH = 10;
 
+/** The feed, in its own colours: a card style's world is dark in both themes, and so is the feed set in it. */
 export default function FeedScreen() {
+  return (
+    <PaletteOverride.Provider value={useFeedColors()}>
+      <FeedPage />
+    </PaletteOverride.Provider>
+  );
+}
+
+function FeedPage() {
   const styles = useStyles();
   const reels = useReels();
   // Cards fill the screen, measured rather than assumed; the tab bar floats over the bottom.
