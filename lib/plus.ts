@@ -14,7 +14,7 @@ import { useApp } from '@/lib/store';
  * debug build lets you grant Plus locally to try the flow. See docs/MONETIZATION.md.
  */
 export const ENTITLEMENT = 'plus';
-export const PLAN_IDS = { yearly: 'plus_yearly', monthly: 'plus_monthly' } as const;
+export const PLAN_IDS = { yearly: 'st_plus_yearly', monthly: 'st_plus_monthly' } as const;
 
 export type Plan = {
   id: 'yearly' | 'monthly';

@@ -8,21 +8,19 @@
     "scheme": "scarletthread",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.scarletthread.app",
+      "bundleIdentifier": "com.kenesis.scarletthread",
       "supportsTablet": true,
-      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSMicrophoneUsageDescription": "Scarlet Thread uses the microphone so you can talk with the people you read the Bible with in Read Together.",
         "UIBackgroundModes": [
           "audio"
         ]
       }
     },
     "android": {
-      "package": "com.scarletthread.app",
+      "package": "com.kenesis.scarletthread",
       "adaptiveIcon": {
-        "backgroundColor": "#F6F1E6",
+        "backgroundColor": "#0C1512",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -50,19 +48,11 @@
       "expo-video",
       "expo-image",
       "expo-sqlite",
-      "expo-apple-authentication",
       "expo-sharing",
       [
         "expo-notifications",
         {
           "color": "#C9A65E"
-        }
-      ],
-      "@livekit/react-native-expo-plugin",
-      [
-        "@config-plugins/react-native-webrtc",
-        {
-          "microphonePermission": "Scarlet Thread uses the microphone so you can talk with the people you read the Bible with in Read Together."
         }
       ],
       [
@@ -86,6 +76,34 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "aswinjd",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.kenesis.scarletthread.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.kenesis.scarletthread"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "dbcf5169-ace4-4ec6-9653-68e0d7263b2a"
+      }
     }
   }
 }
